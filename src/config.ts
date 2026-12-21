@@ -43,25 +43,25 @@ const EnvSchema = z.object({
   PUPPETEER_SANDBOX: z
     .union([z.literal('true'), z.literal('false')])
     .transform((v) => v === 'true')
-    .default('true'),
+    .default(true),
   PUPPETEER_ALLOWED_HOSTS: z.string().optional(),
   PUPPETEER_ALLOW_JS: z
     .union([z.literal('true'), z.literal('false')])
     .transform((v) => v === 'true')
-    .default('false'),
+    .default(false),
   // When true, Puppeteer (and the inliner) may fetch ANY public host. Private
   // IPs / loopback / cloud-metadata addresses are still blocked. Use this in
   // dev or when you don't want to maintain PUPPETEER_ALLOWED_HOSTS.
   PUPPETEER_ALLOW_PUBLIC: z
     .union([z.literal('true'), z.literal('false')])
     .transform((v) => v === 'true')
-    .default('false'),
+    .default(false),
   PUPPETEER_RECYCLE_PAGES: z.coerce.number().int().min(1).default(200),
 
   INLINE_REMOTE_ASSETS: z
     .union([z.literal('true'), z.literal('false')])
     .transform((v) => v === 'true')
-    .default('true'),
+    .default(true),
 
   FONT_URL: z
     .string()
@@ -72,7 +72,7 @@ const EnvSchema = z.object({
   AUTH_REQUIRED: z
     .union([z.literal('true'), z.literal('false')])
     .transform((v) => v === 'true')
-    .default('true'),
+    .default(true),
 
   CORS_ORIGINS: z.string().optional()
 });
