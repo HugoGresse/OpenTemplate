@@ -22,7 +22,7 @@ jobs:
     # A branch reference on purpose: the agent and its guardrails are maintained in one place.
     uses: HugoGresse/repo-standards/.github/workflows/dependency-agent.yaml@main
     with:
-      pull-request: ${{ inputs.pull-request }}
+      pull-request: ${{ fromJSON(inputs.pull-request) }}
       policy: minor
       minimum-checks: 2
     secrets:
