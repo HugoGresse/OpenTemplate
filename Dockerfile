@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ---------- builder ----------
-FROM node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6 AS builder
+FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS builder
 WORKDIR /app
 
 # Force a development install in the builder regardless of any NODE_ENV
@@ -32,7 +32,7 @@ RUN npm run build && npm prune --omit=dev
 # package.json. The base image ships a Chromium build matched to a specific
 # puppeteer release; a mismatch produces "Could not find Chrome (ver. X)" at
 # runtime.
-FROM ghcr.io/puppeteer/puppeteer:25.11.0@sha256:6a09af5f3d7db9780d1ac94ce4f6664d6d0bff23bdcab175816ceb2e29fa273d AS runtime
+FROM ghcr.io/puppeteer/puppeteer:26.3.0@sha256:a17db30d6972c4bfb849c04a6be562f0695cf8d907fe4e5e848bc768236020a4 AS runtime
 
 WORKDIR /home/pptruser/app
 
