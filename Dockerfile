@@ -32,7 +32,7 @@ RUN npm run build && npm prune --omit=dev
 # package.json. The base image ships a Chromium build matched to a specific
 # puppeteer release; a mismatch produces "Could not find Chrome (ver. X)" at
 # runtime.
-FROM ghcr.io/puppeteer/puppeteer:25.11.0@sha256:6a09af5f3d7db9780d1ac94ce4f6664d6d0bff23bdcab175816ceb2e29fa273d AS runtime
+FROM ghcr.io/puppeteer/puppeteer:26.3.0@sha256:a17db30d6972c4bfb849c04a6be562f0695cf8d907fe4e5e848bc768236020a4 AS runtime
 
 WORKDIR /home/pptruser/app
 
