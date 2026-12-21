@@ -1,0 +1,30 @@
+# Managed by HugoGresse/repo-standards: change standards.config.ts there, then run its sync. Edits here are overwritten.
+name: dependencies-agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: Number of the Dependabot pull request to repair or review
+        required: true
+        type: number
+
+permissions: {}
+
+jobs:
+  fix:
+    name: update agent
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      checks: read
+    # A branch reference on purpose: the agent and its guardrails are maintained in one place.
+    uses: HugoGresse/repo-standards/.github/workflows/dependency-agent.yaml@main
+    with:
+      pull-request: ${{ inputs.pull-request }}
+      policy: minor
+      minimum-checks: 2
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      UPDATE_BOT_TOKEN: ${{ secrets.UPDATE_BOT_TOKEN }}
