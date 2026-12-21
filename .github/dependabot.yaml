@@ -1,25 +1,29 @@
+# Managed by HugoGresse/repo-standards: change standards.config.ts there, then run its sync. Edits here are overwritten.
 version: 2
 
 multi-ecosystem-groups:
-  monthly-dependencies:
+  dependencies:
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Paris
 
 updates:
   - package-ecosystem: npm
     directory: /
     patterns:
       - "*"
-    multi-ecosystem-group: monthly-dependencies
+    multi-ecosystem-group: dependencies
 
   - package-ecosystem: docker
     directory: /
     patterns:
       - "*"
-    multi-ecosystem-group: monthly-dependencies
+    multi-ecosystem-group: dependencies
 
   - package-ecosystem: github-actions
     directory: /
     patterns:
       - "*"
-    multi-ecosystem-group: monthly-dependencies
+    multi-ecosystem-group: dependencies

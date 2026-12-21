@@ -1,0 +1,22 @@
+# Managed by HugoGresse/repo-standards: change standards.config.ts there, then run its sync. Edits here are overwritten.
+name: dependencies
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: auto-merge the update
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: write
+    # A branch reference on purpose: the merge policy is maintained in one place for every repository.
+    uses: HugoGresse/repo-standards/.github/workflows/dependency-automerge.yaml@main
+    with:
+      policy: minor
+      minimum-checks: 2
