@@ -81,4 +81,35 @@ describe('isSafeUrl', () => {
       expect(isSafeUrl('https://example.com/', [])).toBe(false);
     });
   });
+
+  describe('obfuscated loopback and private addresses', () => {
+    const open = { allowedHosts: [], allowPublic: true };
+
+    it('blocks IPv4 written in decimal, hex, octal or short form (WHATWG URL normalises them)', () => {
+      for (const u of ['http://2130706433/', 'http://0x7f.1/', 'http://0177.0.0.1/', 'http://127.1/']) {
+        expect(isSafeUrl(u, open), u).toBe(false);
+      }
+    });
+
+    it('blocks the long form of ::1', () => {
+      expect(isSafeUrl('http://[0:0:0:0:0:0:0:1]/', open)).toBe(false);
+    });
+
+    // KNOWN BUGS, kept failing on purpose (see PR description). With
+    // PUPPETEER_ALLOW_PUBLIC=true these hosts pass the guard although they
+    // reach loopback or private ranges. Remove `.fails` once fixed.
+    it.fails('blocks IPv4-mapped IPv6 loopback (URL normalises it to hex)', () => {
+      // new URL() turns [::ffff:127.0.0.1] into [::ffff:7f00:1].
+      expect(isSafeUrl('http://[::ffff:127.0.0.1]/', open)).toBe(false);
+    });
+
+    it.fails('blocks IPv4-mapped IPv6 cloud metadata address', () => {
+      expect(isSafeUrl('http://[::ffff:169.254.169.254]/', open)).toBe(false);
+    });
+
+    it.fails('blocks *.localhost and the fully-qualified localhost.', () => {
+      expect(isSafeUrl('http://probe.localhost/', open)).toBe(false);
+      expect(isSafeUrl('http://localhost./', open)).toBe(false);
+    });
+  });
 });
