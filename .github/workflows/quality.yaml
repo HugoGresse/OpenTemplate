@@ -28,12 +28,16 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # Unit and integration tests mock the render engines, Chromium is exercised
-      # for real by the smoke test of the build workflow.
       - name: install dependencies
         run: npm ci
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
+
+      # test/integration/render-chromium.test.ts renders with a real Chromium,
+      # the build matching the pinned `puppeteer` version. It fails when CI is
+      # set and the browser is missing, so it cannot be skipped silently.
+      - name: install Chromium for the render tests
+        run: npx puppeteer browsers install chrome
 
       - name: type-check
         run: npm run typecheck

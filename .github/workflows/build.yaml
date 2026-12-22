@@ -102,3 +102,42 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --header 'content-type: application/json' --data '{"html":"x"}' \
             http://127.0.0.1:3000/render/png)" = 401
+
+      # A stored template with a web font, an image and a URL Chromium must refuse,
+      # rendered to a stored PDF and fetched back without a key. Assets are data: URIs
+      # (the font is the one the container cached for Satori, the image is out.png), so
+      # this step adds no network access. The refused URL points at the app itself:
+      # if Chromium fetched it, the app would log the request.
+      - name: smoke-test a stored template with a font, an image and a blocked URL
+        run: |
+          api() {
+            curl --fail --silent --show-error --max-time 120 \
+              --header "authorization: Bearer $API_KEY" --header 'content-type: application/json' "$@"
+          }
+
+          docker exec app base64 -w0 /tmp/opentemplate-font-400.ttf > font.b64
+          base64 -w0 out.png > image.b64
+          jq --null-input --rawfile font font.b64 --rawfile image image.b64 '{
+            name: "smoke",
+            engine: "puppeteer",
+            width: 600,
+            height: 300,
+            css: "@font-face { font-family: Smoke; src: url(data:font/ttf;base64,\($font)); } h1 { font-family: Smoke; }",
+            html: "<h1>Hello {{name}}</h1><img src=\"data:image/png;base64,\($image)\" width=\"200\" height=\"100\"><img src=\"http://127.0.0.1:3000/health?ssrf-probe\">",
+            sampleData: { name: "stored" }
+          }' > template.json
+
+          id="$(api --data @template.json http://127.0.0.1:3000/templates | jq --raw-output .id)"
+          url="$(api --data '{}' "http://127.0.0.1:3000/render/$id/pdf?store=url" | jq --raw-output .url)"
+          curl --fail --silent --show-error --output stored.pdf "http://127.0.0.1:3000$url"
+
+          test "$(head --bytes 5 stored.pdf)" = '%PDF-'
+          grep --quiet --text --extended-regexp '/FontName /[A-Z]{6}\+Inter' stored.pdf
+          grep --quiet --text '/Subtype /Image' stored.pdf
+
+          curl --fail --silent --output /dev/null 'http://127.0.0.1:3000/health?ssrf-control'
+          docker logs app 2>&1 | grep --quiet 'ssrf-control'
+          if docker logs app 2>&1 | grep 'ssrf-probe'; then
+            echo '::error::Chromium fetched a URL the SSRF guard must block'
+            exit 1
+          fi

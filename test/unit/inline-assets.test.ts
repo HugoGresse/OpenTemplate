@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { inlineRemoteAssets } from '../../src/utils/inline-assets.js';
 
 function fakeFetch(map: Record<string, { body: Buffer; type?: string; status?: number }>) {
@@ -148,5 +150,40 @@ describe('inlineRemoteAssets', () => {
     });
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(out.css).toContain('data:image/png;base64,AAAA');
+  });
+
+  // KNOWN BUG, kept failing on purpose (see PR description): only the first
+  // URL is checked; fetch() then follows redirects to any address, so an
+  // allowlisted (or, with allowPublic, any public) host can bounce the server
+  // to loopback or the cloud metadata service and the response is inlined
+  // into the render. Remove `.fails` once redirects are re-checked.
+  it.fails('does not follow a redirect from an allowed host to a loopback address', async () => {
+    const secret = Buffer.from('internal-only-bytes');
+    const server = http.createServer((req, res) => {
+      if (req.url === '/redirect') {
+        const { port } = server.address() as AddressInfo;
+        res.writeHead(302, { location: `http://127.0.0.1:${port}/secret` });
+        res.end();
+      } else {
+        res.writeHead(200, { 'content-type': 'image/png' });
+        res.end(secret);
+      }
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    // Stand-in for DNS: cdn.example.com "resolves" to the local server. The
+    // redirect itself is followed by the real fetch().
+    const fetchImpl = ((url: string, init?: RequestInit) =>
+      fetch(url.replace('https://cdn.example.com', `http://127.0.0.1:${port}`), init)) as typeof fetch;
+    try {
+      const out = await inlineRemoteAssets('<img src="https://cdn.example.com/redirect">', undefined, {
+        allowedHosts: ['cdn.example.com'],
+        fetchImpl
+      });
+      expect(out.html).not.toContain(secret.toString('base64'));
+      expect(out.inlined).toBe(0);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });
