@@ -28,7 +28,7 @@
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "fastify-plugin": "^6.0.1",
-    "juice": "^12.2.8",
+    "juice": "^12.2.9",
     "monaco-editor": "^0.58.0",
     "mustache": "^4.2.0",
     "nanoid": "^6.0.2",
