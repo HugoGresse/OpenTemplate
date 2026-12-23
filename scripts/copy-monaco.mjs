@@ -1,9 +1,9 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Copy Monaco's "min/vs" assets into public/vendor/monaco/vs so the editor
 // can serve them as same-origin static files. Self-hosting keeps the strict
 // CSP (script-src 'self') usable without resorting to a third-party CDN.
 //
-// Runs as `postinstall`, so it executes on both `npm install` and `npm ci`.
+// Runs as `postinstall`, so it executes on every `bun install`.
 // Idempotent: target dir is wiped and re-copied each run.
 
 import { promises as fs } from 'node:fs';

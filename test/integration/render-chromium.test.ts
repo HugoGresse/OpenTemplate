@@ -17,7 +17,7 @@ import { decodePng, pixelAt, isColor } from '../helpers/png.js';
 const chromePath = await puppeteer.executablePath();
 const hasChrome = existsSync(chromePath);
 if (!hasChrome && process.env.CI) {
-  throw new Error(`Chromium not found at ${chromePath}; run \`npx puppeteer browsers install chrome\``);
+  throw new Error(`Chromium not found at ${chromePath}; run \`bunx puppeteer browsers install chrome\``);
 }
 
 type EngineEnv = Partial<

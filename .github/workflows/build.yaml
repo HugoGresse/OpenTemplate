@@ -8,8 +8,9 @@ on:
       - .dockerignore
       - .github/workflows/build.yaml
       - Dockerfile
-      - package-lock.json
+      - bun.lock
       - package.json
+      - patches/**
       - public/**
       - scripts/**
       - src/**
@@ -19,8 +20,9 @@ on:
       - .dockerignore
       - .github/workflows/build.yaml
       - Dockerfile
-      - package-lock.json
+      - bun.lock
       - package.json
+      - patches/**
       - public/**
       - scripts/**
       - src/**
@@ -136,8 +138,11 @@ jobs:
           grep --quiet --text '/Subtype /Image' stored.pdf
 
           curl --fail --silent --output /dev/null 'http://127.0.0.1:3000/health?ssrf-control'
-          docker logs app 2>&1 | grep --quiet 'ssrf-control'
-          if docker logs app 2>&1 | grep 'ssrf-probe'; then
+          # Through a file: `docker logs | grep --quiet` ends in SIGPIPE under pipefail
+          # whenever grep exits before docker has written all the logs.
+          docker logs app > app.log 2>&1
+          grep --quiet 'ssrf-control' app.log
+          if grep 'ssrf-probe' app.log; then
             echo '::error::Chromium fetched a URL the SSRF guard must block'
             exit 1
           fi

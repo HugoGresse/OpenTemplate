@@ -10,7 +10,7 @@ multi-ecosystem-groups:
       timezone: Europe/Paris
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     patterns:
       - "*"

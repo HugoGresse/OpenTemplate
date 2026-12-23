@@ -3,19 +3,17 @@
   "version": "0.1.0",
   "description": "Image/PDF generation API from HTML+CSS templates. Satori primary, Puppeteer fallback.",
   "type": "module",
-  "engines": {
-    "node": ">=22.12"
-  },
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "bun --watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "bun dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "bun --bun vitest run",
+    "test:watch": "bun --bun vitest",
     "lint": "eslint src --ext .ts",
-    "copy:monaco": "node scripts/copy-monaco.mjs",
-    "postinstall": "node scripts/copy-monaco.mjs"
+    "copy:monaco": "bun scripts/copy-monaco.mjs",
+    "postinstall": "bun scripts/copy-monaco.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
@@ -48,12 +46,14 @@
     "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
     "pino-pretty": "^13.2.0",
-    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "overrides": {
     "dompurify": "^3.5.0"
+  },
+  "patchedDependencies": {
+    "ultrahtml@1.6.0": "patches/ultrahtml@1.6.0.patch"
   }
 }

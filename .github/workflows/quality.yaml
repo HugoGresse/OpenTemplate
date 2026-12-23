@@ -23,13 +23,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version-file: .nvmrc
+          bun-version-file: package.json
 
       - name: install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
 
@@ -37,16 +37,17 @@ jobs:
       # the build matching the pinned `puppeteer` version. It fails when CI is
       # set and the browser is missing, so it cannot be skipped silently.
       - name: install Chromium for the render tests
-        run: npx puppeteer browsers install chrome
+        run: bunx puppeteer browsers install chrome
 
       - name: type-check
-        run: npm run typecheck
+        run: bun run typecheck
 
       - name: lint
-        run: npm run lint
+        run: bun run lint
 
+      # `bun --bun` runs vitest on Bun itself, the runtime production uses.
       - name: run the test suite
-        run: npm test
+        run: bun run test
 
       - name: compile
-        run: npm run build
+        run: bun run build
