@@ -10,20 +10,11 @@ multi-ecosystem-groups:
       timezone: Europe/Paris
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     patterns:
       - "*"
     multi-ecosystem-group: dependencies
-    ignore:
-      # typescript-eslint 8 peers on TypeScript <6.1.
-      - dependency-name: "typescript"
-        versions:
-          - ">=6.1"
-      # Satori changed its layout engine and CSS defaults: stored templates render differently. Needs a planned migration.
-      - dependency-name: "satori"
-        versions:
-          - ">=0.13"
 
   - package-ecosystem: docker
     directory: /
