@@ -1,0 +1,16 @@
+# Time-boxed exceptions, accepted by Hugo on 2026-12-23. Each line expires on its date:
+# the scans then fail again. Do not extend a date without re-checking the reason.
+#
+# Denial-of-service findings in the HTML parsing stack under cheerio 1.2.0, which this
+# service uses directly (src/utils/links.ts) and through juice (src/engines/satori.ts).
+# cheerio's latest release cannot run on the fixed majors (domutils 4, parse5 8), and
+# neither library has a patched 3.x / 7.x release: https://github.com/cheeriojs/cheerio/issues/5852
+# Exposure: HTML reaches these parsers only from callers holding an API key.
+# Remove the lines as soon as a cheerio release pulls in the fixed versions.
+
+# domutils 3.2.2: memory exhaustion
+CVE-2026-145164 exp:2027-01-22
+# domutils 3.2.2: inefficient algorithm
+CVE-2026-145165 exp:2027-01-22
+# parse5 7.3.0: malformed Unicode surrogate input
+CVE-2026-133245 exp:2027-01-22
