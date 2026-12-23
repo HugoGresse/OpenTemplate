@@ -8,8 +8,9 @@ on:
       - .dockerignore
       - .github/workflows/build.yaml
       - Dockerfile
-      - package-lock.json
+      - bun.lock
       - package.json
+      - patches/**
       - public/**
       - scripts/**
       - src/**
@@ -19,8 +20,9 @@ on:
       - .dockerignore
       - .github/workflows/build.yaml
       - Dockerfile
-      - package-lock.json
+      - bun.lock
       - package.json
+      - patches/**
       - public/**
       - scripts/**
       - src/**
